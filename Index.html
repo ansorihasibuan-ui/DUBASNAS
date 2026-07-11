@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detektif Bahasa Nusantara — Prototipe Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --kraft: #E7DAB9;
+    --kraft-dark: #D8C69C;
+    --walnut: #3A2A1D;
+    --walnut-2: #2A1D14;
+    --brass: #A87C34;
+    --brass-light: #C79A46;
+    --twine: #9C2B23;
+    --twine-light: #C0392B;
+    --ink: #241A12;
+    --paper: #F3ECD9;
+    --ok: #4C6B45;
+    --shadow: 0 10px 30px rgba(20,12,4,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(255,235,190,0.12), transparent 45%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 3px),
+      var(--walnut-2);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--brass-light); color:var(--ink); }
+
+  .app{ max-width: 1180px; margin: 0 auto; padding: 28px 18px 80px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 22px; border-radius: 14px;
+    background: linear-gradient(180deg, #4A3421, #3A2A1D);
+    border: 1px solid rgba(200,160,90,0.25);
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-badge{
+    width:42px; height:42px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #C79A46, #8C6A2F 70%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.4);
+    flex-shrink:0;
+  }
+  .brand-badge svg{ width:22px; height:22px; }
+  .brand-text .eyebrow{
+    font-family:'Special Elite', monospace; font-size: 10.5px; letter-spacing: 2.5px;
+    color: var(--brass-light); text-transform: uppercase;
+  }
+  .brand-text h1{
+    margin:2px 0 0; font-family:'Fraunces', serif; font-weight:700; font-size: 20px;
+    color: var(--paper); letter-spacing: 0.3px;
+  }
+  .nav{ display:flex; gap:6px; }
+  .nav button{
+    font-family:'Inter', sans-serif; font-weight:600; font-size:13px;
+    background: transparent; border:1px solid transparent; color: rgba(243,236,217,0.55);
+    padding: 9px 14px; border-radius: 9px; cursor:pointer; transition: all .2s ease;
+  }
+  .nav button:hover{ color: var(--paper); background: rgba(255,255,255,0.06); }
+  .nav button.active{
+    color: var(--walnut-2); background: var(--brass-light);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  @media (max-width: 760px){
+    .topbar{ flex-direction:column; align-items:stretch; gap:14px; }
+    .nav{ flex-wrap:wrap; justify-content:center; }
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ display:none; animation: fade .45s ease; }
+  .screen.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel{
+    background: var(--paper);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .panel::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(rgba(0,0,0,0.05) 0.6px, transparent 0.6px);
+    background-size: 6px 6px;
+    opacity:0.35; mix-blend-mode:multiply;
+  }
+
+  .eyebrow-tag{
+    font-family:'Special Elite', monospace; font-size:11px; letter-spacing:2.5px;
+    text-transform:uppercase; color: var(--twine);
+    display:inline-block; margin-bottom:8px;
+  }
+
+  /* ---------- HERO / Beranda ---------- */
+  .hero{
+    padding: 42px 34px 34px;
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items:center;
+  }
+  @media (max-width: 900px){ .hero{ grid-template-columns:1fr; } }
+  .hero h2{
+    font-family:'Fraunces', serif; font-weight:900; font-size: 40px; line-height:1.08;
+    margin: 0 0 14px; color: var(--walnut);
+  }
+  .hero h2 em{ font-style:italic; color: var(--twine); }
+  .hero p{ font-size:15.5px; line-height:1.7; color:#4a3c2c; max-width:52ch; }
+  .hero-cta{ display:flex; gap:10px; margin-top: 20px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Inter'; font-weight:700; font-size:13.5px;
+    border-radius: 10px; padding: 12px 20px; cursor:pointer; border:none;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform: translateY(-2px); }
+  .btn-primary{ background: var(--twine); color:#fff; box-shadow: 0 6px 16px rgba(156,43,35,0.35); }
+  .btn-ghost{ background: transparent; color: var(--walnut); border: 1.5px solid var(--walnut); }
+
+  /* corkboard */
+  .board{
+    position:relative; aspect-ratio: 1/0.82; border-radius: 12px;
+    background:
+      radial-gradient(rgba(0,0,0,0.14) 0.7px, transparent 0.7px) 0 0/7px 7px,
+      #B98A4E;
+    box-shadow: inset 0 0 0 8px #8C6A2F, inset 0 0 0 10px #6b4f22, var(--shadow);
+    padding: 16px;
+  }
+  .board svg.strings{ position:absolute; inset:16px; width:calc(100% - 32px); height:calc(100% - 32px); pointer-events:none; }
+  .pin-card{
+    position:absolute; width: 30%; background:#fffdf6; padding:8px 8px 20px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4); border-radius:2px;
+    font-family:'Special Elite', monospace; font-size:10px; color:#2a2015; text-align:center;
+  }
+  .pin-card .dot{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+    width:11px; height:11px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #e06a5a, #9C2B23);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.5);
+  }
+  .pin-card .swatch{ height: 46px; border-radius:1px; margin-bottom:6px; }
+  .pc1{ top:6%; left:4%; transform: rotate(-6deg); }
+  .pc1 .swatch{ background: linear-gradient(135deg,#5b7a9a,#274257); }
+  .pc2{ top:10%; left:36%; transform: rotate(4deg); }
+  .pc2 .swatch{ background: linear-gradient(135deg,#8a6b3f,#4c3820); }
+  .pc3{ top:8%; left:68%; transform: rotate(-3deg); }
+  .pc3 .swatch{ background: linear-gradient(135deg,#7a8a5a,#3c4a2a); }
+  .pc4{ top:52%; left:20%; transform: rotate(3deg); }
+  .pc4 .swatch{ background: linear-gradient(135deg,#a5573f,#5c2517); }
+  .pc5{ top:56%; left:56%; transform: rotate(-5deg); }
+  .pc5 .swatch{ background: linear-gradient(135deg,#6a5a8a,#2e2450); }
+
+  /* pillars */
+  .pillars{ display:grid; grid-template-columns: repeat(3,1fr); gap: 16px; padding: 0 34px 40px; }
+  @media (max-width: 760px){ .pillars{ grid-template-columns:1fr; } }
+  .pillar{
+    background: #fffdf6; border:1px solid rgba(0,0,0,0.07); border-radius:12px;
+    padding: 20px 18px; position:relative;
+  }
+  .pillar .num{
+    font-family:'Fraunces'; font-weight:900; font-size:34px; color: rgba(156,43,35,0.18);
+    position:absolute; top:10px; right:16px;
+  }
+  .pillar h3{ font-family:'Fraunces'; font-size:17px; margin:0 0 8px; color:var(--walnut); }
+  .pillar p{ font-size:13.5px; line-height:1.6; color:#5a4a38; margin:0; }
+
+  /* ---------- Wilayah screen ---------- */
+  .section-head{ padding: 30px 34px 6px; }
+  .section-head h2{ font-family:'Fraunces'; font-size:28px; margin:0 0 8px; color: var(--walnut); }
+  .section-head p{ font-size:14px; color:#5a4a38; max-width:65ch; line-height:1.6; }
+
+  .wilayah-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; padding: 18px 34px 36px;
+  }
+  @media (max-width: 900px){ .wilayah-grid{ grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 600px){ .wilayah-grid{ grid-template-columns: 1fr; } }
+
+  .folder{
+    background:#fffdf6; border-radius: 4px 10px 10px 10px; position:relative;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18); cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+    border: 1px solid rgba(0,0,0,0.08);
+    overflow:hidden;
+  }
+  .folder:hover{ transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 12px 24px rgba(0,0,0,0.3); }
+  .folder::before{
+    content:""; position:absolute; top:0; left:16px; width:56px; height:14px;
+    background:#fffdf6; border-radius:0 0 6px 6px; box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+  }
+  .folder-top{ height:8px; background: var(--twine); }
+  .folder-body{ padding:16px 16px 18px; }
+  .folder-status{
+    position:absolute; top:12px; right:12px; font-family:'Special Elite'; font-size:9.5px;
+    letter-spacing:1.5px; text-transform:uppercase; padding:3px 8px; border-radius:20px;
+  }
+  .status-aktif{ background:#e4ecdf; color: var(--ok); }
+  .status-segera{ background:#f1e2c9; color:#8a6a20; }
+  .folder-region{ font-family:'Special Elite'; font-size:10.5px; letter-spacing:1.5px; color:var(--twine); text-transform:uppercase; }
+  .folder h4{ font-family:'Fraunces'; font-size:19px; margin:6px 0 8px; color:var(--walnut); }
+  .folder p{ font-size:12.5px; color:#6a5a44; line-height:1.55; margin:0 0 12px; }
+  .folder .go{ font-size:12.5px; font-weight:700; color: var(--twine); display:flex; align-items:center; gap:5px; }
+
+  /* ---------- Simulasi Kasus ---------- */
+  .case-wrap{ padding: 26px 34px 40px; }
+  .case-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;
+    margin-bottom: 18px;
+  }
+  .case-head h2{ font-family:'Fraunces'; font-size:26px; margin:0; color: var(--walnut); }
+  .case-head .sub{ font-family:'Special Elite'; font-size:11.5px; color:var(--twine); letter-spacing:1.5px; }
+
+  .progress{ display:flex; gap:8px; margin: 14px 0 24px; }
+  .progress .step{
+    flex:1; text-align:center; padding:10px 6px; border-radius:8px; font-family:'Special Elite';
+    font-size: 11px; letter-spacing:1px; background:#efe6cf; color:#8a7350; border:1px solid rgba(0,0,0,0.06);
+    transition: all .2s ease;
+  }
+  .progress .step.done{ background: var(--ok); color:#fff; }
+  .progress .step.now{ background: var(--twine); color:#fff; box-shadow: 0 3px 10px rgba(156,43,35,0.4); }
+
+  .case-file{
+    background:#fffdf6; border-radius:10px; padding: 26px 26px 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    border: 1px solid rgba(0,0,0,0.06); position:relative;
+  }
+  .stamp{
+    position:absolute; top:20px; right:24px; border:2.5px solid var(--twine); color:var(--twine);
+    font-family:'Special Elite'; font-size:11px; letter-spacing:2px; padding:5px 10px; border-radius:4px;
+    transform: rotate(6deg); opacity:0.75;
+  }
+  .case-file h4{ font-family:'Fraunces'; font-size: 19px; margin:0 0 4px; color:var(--walnut); }
+  .case-file .desc{ font-size:13px; color:#6a5a44; margin-bottom:16px; line-height:1.6; }
+
+  .narrative{
+    font-family:'Special Elite', monospace; font-size:14.5px; line-height:2; color:#2e2418;
+    background: repeating-linear-gradient(#fffdf6 0px, #fffdf6 37px, rgba(0,0,0,0.055) 38px);
+    padding: 4px 4px 14px; margin-bottom:18px;
+  }
+  .blank{
+    display:inline-block; min-width:110px; text-align:center; border-bottom:2px dashed var(--twine);
+    color: var(--twine); font-weight:700; padding: 0 4px;
+  }
+
+  .options{ display:grid; grid-template-columns: repeat(2,1fr); gap:10px; margin-bottom: 6px; }
+  @media (max-width:600px){ .options{ grid-template-columns:1fr; } }
+  .opt{
+    text-align:left; background:#efe6cf; border:1.5px solid rgba(0,0,0,0.08); border-radius:9px;
+    padding: 12px 14px; font-family:'Inter'; font-weight:600; font-size:13.5px; color:#3a2c1c;
+    cursor:pointer; transition: all .15s ease;
+  }
+  .opt:hover{ border-color: var(--brass); background:#f4ecd6; }
+  .opt.correct{ background:#dcead4; border-color: var(--ok); color:#2e4527; }
+  .opt.wrong{ background:#f2d9d3; border-color: var(--twine-light); color:#7a2a20; }
+  .opt[disabled]{ cursor:default; }
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:9px; font-size:13.5px; line-height:1.6;
+    background:#f1eadb; border-left:4px solid var(--brass); display:none;
+  }
+  .feedback.show{ display:block; animation: fade .3s ease; }
+  .feedback strong{ color: var(--twine); }
+
+  .case-actions{ display:flex; justify-content:flex-end; margin-top:18px; }
+
+  .signboard-mock{
+    background: linear-gradient(180deg,#2b2b2b,#151515); border-radius:8px; padding:22px;
+    text-align:center; margin-bottom:16px; color:#f4ecd6; position:relative;
+  }
+  .signboard-mock .storefront{ font-family:'Fraunces'; font-weight:800; font-size:22px; letter-spacing:1px; }
+  .signboard-mock .promo{
+    display:inline-block; margin-top:10px; background:#c79a46; color:#241a12; font-weight:700;
+    padding:6px 14px; border-radius:4px; font-size:13px; letter-spacing:0.5px;
+  }
+  .tap-hint{ font-family:'Special Elite'; font-size:11px; color:#9a8a70; margin-top:8px; }
+
+  .chat{ display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+  .bubble{
+    max-width:78%; padding:10px 14px; border-radius:14px; font-size:13.5px; line-height:1.5;
+  }
+  .bubble.left{ background:#efe6cf; align-self:flex-start; border-bottom-left-radius:3px; }
+  .bubble.right{ background:#dbe6cf; align-self:flex-end; border-bottom-right-radius:3px; }
+
+  .final-reveal{
+    text-align:center; padding: 26px 10px 10px;
+  }
+  .final-reveal .badge-icon{
+    width:66px; height:66px; border-radius:50%; margin: 0 auto 12px;
+    background: radial-gradient(circle at 35% 30%, #e0b45c, #8C6A2F);
+    display:flex; align-items:center; justify-content:center; box-shadow: var(--shadow);
+  }
+  .final-reveal h3{ font-family:'Fraunces'; font-size:22px; color:var(--walnut); margin:0 0 8px; }
+  .final-reveal p{ font-size:13.5px; color:#5a4a38; max-width:48ch; margin:0 auto 18px; line-height:1.6; }
+
+  /* ---------- Audit ---------- */
+  .audit-grid{ display:grid; grid-template-columns: 0.85fr 1.15fr; gap:20px; padding: 24px 34px 40px; }
+  @media (max-width: 900px){ .audit-grid{ grid-template-columns:1fr; } }
+
+  .qr-card{
+    background:#fffdf6; border-radius:14px; padding:26px; text-align:center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12); border:1px solid rgba(0,0,0,0.06);
+  }
+  .qr-box{
+    width: 168px; height:168px; margin: 14px auto 16px; border-radius:10px;
+    background:
+      repeating-conic-gradient(#241A12 0% 25%, #fffdf6 0% 50%) 0 0/24px 24px;
+    position:relative; box-shadow: inset 0 0 0 8px #fffdf6, 0 4px 10px rgba(0,0,0,0.25);
+  }
+  .qr-box::after{
+    content:"◎"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:40px; color:#fffdf6; text-shadow: 0 0 0 4px #241A12;
+  }
+  .scan-btn{
+    width:100%; margin-top:8px;
+  }
+  .audit-note{ font-size:12px; color:#7a6a52; margin-top:14px; line-height:1.6; }
+
+  .feed-card{
+    background:#fffdf6; border-radius:14px; box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    border:1px solid rgba(0,0,0,0.06); overflow:hidden;
+  }
+  .feed-head{
+    display:flex; justify-content:space-between; align-items:center; padding:16px 18px;
+    border-bottom:1px solid rgba(0,0,0,0.06);
+  }
+  .feed-head h4{ font-family:'Fraunces'; font-size:16px; margin:0; color:var(--walnut); }
+  .feed-list{ max-height: 420px; overflow:auto; }
+  .feed-item{ display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid rgba(0,0,0,0.05); }
+  .feed-thumb{
+    width:52px; height:52px; border-radius:8px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .feed-item h5{ margin:0 0 3px; font-size:13.5px; color:var(--walnut); }
+  .feed-item p{ margin:0; font-size:12px; color:#6a5a44; line-height:1.5; }
+  .feed-item .meta{ font-family:'Special Elite'; font-size:10px; color:var(--twine); margin-top:4px; display:block; letter-spacing:0.5px; }
+
+  .leader{ padding: 0 34px 40px; }
+  .leader h3{ font-family:'Fraunces'; font-size:20px; color:var(--walnut); margin:0 0 16px; }
+  .lb-row{ display:grid; grid-template-columns: 30px 1.3fr 2fr 60px; align-items:center; gap:14px; padding:9px 0; border-bottom:1px solid rgba(0,0,0,0.06); }
+  .lb-rank{ font-family:'Fraunces'; font-weight:800; color: var(--brass); font-size:15px; }
+  .lb-name{ font-size:13.5px; font-weight:600; color:var(--walnut); }
+  .lb-bar-track{ background:#e9dfc4; border-radius:6px; height:9px; overflow:hidden; }
+  .lb-bar{ height:100%; background: linear-gradient(90deg, var(--brass), var(--twine)); border-radius:6px; }
+  .lb-count{ text-align:right; font-size:12.5px; color:#7a6a52; font-weight:600; }
+
+  footer.note{
+    text-align:center; color: rgba(243,236,217,0.45); font-size:12px; padding-top: 26px;
+    font-family:'Special Elite';
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="6.2" stroke="#2A1D14" stroke-width="1.8"/><line x1="14.4" y1="14.4" x2="20" y2="20" stroke="#2A1D14" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="eyebrow">Prototipe Digital</div>
+        <h1>Detektif Bahasa Nusantara</h1>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="active" data-screen="beranda">Beranda</button>
+      <button data-screen="wilayah">Peta Wilayah</button>
+      <button data-screen="kasus">Simulasi Kasus</button>
+      <button data-screen="audit">Audit Bahasa</button>
+    </div>
+  </div>
+
+  <!-- ================= BERANDA ================= -->
+  <section class="screen active" data-screen="beranda">
+    <div class="panel">
+      <div class="hero">
+        <div>
+          <span class="eyebrow-tag">Papan Investigasi</span>
+          <h2>Setiap wilayah menyimpan <em>cerita</em> — dan sebuah kasus bahasa yang menunggu dipecahkan.</h2>
+          <p>Versi digital dari krida "Detektif Bahasa": peserta menjelajahi seri cerita rakyat Nusantara, memecahkan babak investigasi, lalu turun langsung mengaudit bahasa di ruang publik sekitarnya.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="goTo('wilayah')">Jelajahi Peta Wilayah</button>
+            <button class="btn btn-ghost" onclick="goTo('kasus')">Coba Simulasi Kasus</button>
+          </div>
+        </div>
+        <div class="board">
+          <svg class="strings" viewBox="0 0 300 246">
+            <line x1="55" y1="40" x2="130" y2="55" stroke="#9C2B23" stroke-width="1.6" opacity="0.75"/>
+            <line x1="130" y1="55" x2="220" y2="42" stroke="#9C2B23" stroke-width="1.6" opacity="0.75"/>
+            <line x1="130" y1="55" x2="90" y2="150" stroke="#9C2B23" stroke-width="1.6" opacity="0.75"/>
+            <line x1="220" y1="42" x2="185" y2="150" stroke="#9C2B23" stroke-width="1.6" opacity="0.75"/>
+            <line x1="90" y1="150" x2="185" y2="150" stroke="#9C2B23" stroke-width="1.6" opacity="0.75"/>
+          </svg>
+          <div class="pin-card pc1"><div class="dot"></div><div class="swatch"></div>DANAU TOBA</div>
+          <div class="pin-card pc2"><div class="dot"></div><div class="swatch"></div>SANGKURIANG</div>
+          <div class="pin-card pc3"><div class="dot"></div><div class="swatch"></div>RORO JONGGRANG</div>
+          <div class="pin-card pc4"><div class="dot"></div><div class="swatch"></div>MALIN KUNDANG</div>
+          <div class="pin-card pc5"><div class="dot"></div><div class="swatch"></div>LUTUNG KASARUNG</div>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar">
+          <span class="num">01</span>
+          <h3>Investigasi Berseri</h3>
+          <p>Konsep permainan tetap sama: menyelesaikan berkas kasus. Bedanya, setiap seri kini berbingkai cerita rakyat suatu wilayah.</p>
+        </div>
+        <div class="pillar">
+          <span class="num">02</span>
+          <h3>Telaah, Bukan Sekadar Padanan</h3>
+          <p>Tiap babak menambahkan pertanyaan reflektif: jenis kesalahan bahasa, dasar regulasi, dan dampaknya di ruang publik.</p>
+        </div>
+        <div class="pillar">
+          <span class="num">03</span>
+          <h3>Aksi Nyata via QR</h3>
+          <p>Audit bahasa dilakukan langsung di lapangan lewat pemindaian QR, tersimpan otomatis ke papan peringkat nasional.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WILAYAH ================= -->
+  <section class="screen" data-screen="wilayah">
+    <div class="panel">
+      <div class="section-head">
+        <span class="eyebrow-tag">Seri Cerita Rakyat</span>
+        <h2>Pilih Wilayah Investigasi</h2>
+        <p>Setiap folder kasus mewakili satu provinsi dan satu cerita rakyat khasnya. Folder berwarna hijau sudah dapat dimainkan pada prototipe ini — folder lain menunjukkan bagaimana seri akan terus bertambah.</p>
+      </div>
+      <div class="wilayah-grid" id="wilayahGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= KASUS ================= -->
+  <section class="screen" data-screen="kasus">
+    <div class="panel">
+      <div class="case-wrap">
+        <div class="case-head">
+          <div>
+            <span class="eyebrow-tag" id="caseRegion">Jawa Barat — Sangkuriang</span>
+            <h2>Berkas Investigasi</h2>
+          </div>
+          <div class="sub">Kasus 04 / 4 Babak</div>
+        </div>
+
+        <div class="progress" id="progress"></div>
+
+        <div id="caseFileArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AUDIT ================= -->
+  <section class="screen" data-screen="audit">
+    <div class="panel">
+      <div class="section-head">
+        <span class="eyebrow-tag">Tahap Aksi</span>
+        <h2>Audit Bahasa Ruang Publik</h2>
+        <p>Setelah menuntaskan babak investigasi, peserta turun ke lapangan: memindai QR di titik ruang publik, memotret temuan, lalu menuliskan analisis singkat yang otomatis tercatat ke papan peringkat.</p>
+      </div>
+
+      <div class="audit-grid">
+        <div class="qr-card">
+          <span class="eyebrow-tag">Pindai di Lokasi</span>
+          <div class="qr-box"></div>
+          <button class="btn btn-primary scan-btn" onclick="simulateScan()">Pindai &amp; Unggah Temuan</button>
+          <div class="audit-note" id="scanNote">Kode QR ditempatkan di titik-titik ruang publik: kafe, kampus, terminal, dan pusat perbelanjaan.</div>
+        </div>
+
+        <div class="feed-card">
+          <div class="feed-head">
+            <h4>Temuan Terbaru</h4>
+            <span class="eyebrow-tag" style="margin:0;">Live</span>
+          </div>
+          <div class="feed-list" id="feedList"></div>
+        </div>
+      </div>
+
+      <div class="leader">
+        <h3>Papan Peringkat Wilayah</h3>
+        <div id="leaderList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note">DETEKTIF BAHASA NUSANTARA — PROTOTIPE KONSEP DIGITALISASI, BUKAN PRODUK AKHIR</footer>
+</div>
+
+<script>
+/* ---------------- Navigation ---------------- */
+function goTo(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => goTo(b.dataset.screen)));
+
+/* ---------------- Wilayah data ---------------- */
+const wilayahData = [
+  { prov:"Sumatera Utara", cerita:"Danau Toba", status:"aktif", desc:"Kutukan seorang ikan menjadi permulaan babak pertama — dan pengingat menjaga janji dalam bahasa." },
+  { prov:"Jawa Barat", cerita:"Sangkuriang", status:"aktif", desc:"Naskah pemburu yang rumpang membuka jejak kasus di seputar kota kembang." },
+  { prov:"Sumatera Barat", cerita:"Malin Kundang", status:"segera", desc:"Seorang anak yang lupa asalnya — akan hadir pada pembaruan seri berikutnya." },
+  { prov:"Jawa Tengah", cerita:"Roro Jonggrang", status:"segera", desc:"Seribu candi dalam semalam, menanti giliran menjadi seri berikutnya." },
+  { prov:"Jawa Barat", cerita:"Lutung Kasarung", status:"segera", desc:"Kera sakti dari kahyangan — direncanakan tayang pada rilis lanjutan." },
+  { prov:"Kalimantan Barat", cerita:"Batu Menangis", status:"segera", desc:"Kisah kesombongan yang membatu, sedang disusun tim daerah." },
+];
+
+const grid = document.getElementById('wilayahGrid');
+wilayahData.forEach(w => {
+  const el = document.createElement('div');
+  el.className = 'folder';
+  el.innerHTML = `
+    <div class="folder-top"></div>
+    <div class="folder-status ${w.status === 'aktif' ? 'status-aktif' : 'status-segera'}">${w.status === 'aktif' ? 'Dapat Dimainkan' : 'Segera Hadir'}</div>
+    <div class="folder-body">
+      <div class="folder-region">${w.prov}</div>
+      <h4>${w.cerita}</h4>
+      <p>${w.desc}</p>
+      <div class="go">${w.status === 'aktif' ? 'Buka berkas kasus →' : 'Dalam pengembangan'}</div>
+    </div>`;
+  el.addEventListener('click', () => {
+    if (w.status === 'aktif') {
+      document.getElementById('caseRegion').textContent = `${w.prov} — ${w.cerita}`;
+      goTo('kasus');
+    }
+  });
+  grid.appendChild(el);
+});
+
+/* ---------------- Simulasi Kasus (4 Babak) ---------------- */
+const progressEl = document.getElementById('progress');
+const caseArea = document.getElementById('caseFileArea');
+let currentBabak = 0;
+
+const babakLabels = ["Babak I", "Babak II", "Babak III", "Babak IV"];
+
+function renderProgress(){
+  progressEl.innerHTML = babakLabels.map((label,i) => {
+    let cls = '';
+    if (i < currentBabak) cls = 'done';
+    else if (i === currentBabak) cls = 'now';
+    return `<div class="step ${cls}">${label}</div>`;
+  }).join('');
+}
+
+function renderBabak(){
+  renderProgress();
+  if (currentBabak === 0) renderBabak1();
+  else if (currentBabak === 1) renderBabak2();
+  else if (currentBabak === 2) renderBabak3();
+  else if (currentBabak === 3) renderBabak4();
+  else renderFinal();
+}
+
+function nextBabak(){ currentBabak++; renderBabak(); }
+
+function renderBabak1(){
+  caseArea.innerHTML = `
+    <div class="case-file">
+      <span class="stamp">RAHASIA</span>
+      <h4>Naskah Peninggalan Pemburu</h4>
+      <div class="desc">Ditemukan di tepi hutan — sebagian tulisan rusak dan tergantikan istilah asing yang tak sesuai zamannya.</div>
+      <div class="narrative">
+        "Sangkuriang berhenti sejenak untuk <span class="blank" id="blank1">______</span> di bawah pohon besar, sebelum melanjutkan perburuannya mencari rusa."
+      </div>
+      <div class="options" id="opts1">
+        <button class="opt" data-correct="false">healing</button>
+        <button class="opt" data-correct="true">beristirahat</button>
+        <button class="opt" data-correct="false">refresh</button>
+        <button class="opt" data-correct="false">reschedule</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+      <div class="case-actions"><button class="btn btn-primary" id="nextBtn1" style="display:none" onclick="nextBabak()">Lanjut ke Babak II →</button></div>
+    </div>`;
+  bindOptions('opts1', 'fb1', 'nextBtn1', 'blank1', 'beristirahat',
+    'Kata "healing" dipakai sebagai kata kerja sehari-hari menggantikan "beristirahat" — bentuk campur kode leksikal yang sering muncul dalam obrolan santai.');
+}
+
+function renderBabak2(){
+  caseArea.innerHTML = `
+    <div class="case-file">
+      <span class="stamp">TKP</span>
+      <h4>Jejak di Ruang Publik</h4>
+      <div class="desc">Papan nama sebuah warung ditemukan di dekat lokasi terakhir pemburu terlihat. Amati baik-baik.</div>
+      <div class="signboard-mock">
+        <div class="storefront">Warung Rasa Kampung</div>
+        <div class="promo">BEST SELLER: Nasi Goreng Spesial</div>
+        <div class="tap-hint">Pilih bagian yang melanggar kaidah penulisan bahasa Indonesia di ruang publik</div>
+      </div>
+      <div class="options" id="opts2">
+        <button class="opt" data-correct="false">"Warung Rasa Kampung"</button>
+        <button class="opt" data-correct="true">"BEST SELLER"</button>
+        <button class="opt" data-correct="false">"Nasi Goreng Spesial"</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+      <div class="case-actions"><button class="btn btn-primary" id="nextBtn2" style="display:none" onclick="nextBabak()">Lanjut ke Babak III →</button></div>
+    </div>`;
+  bindOptions('opts2', 'fb2', 'nextBtn2', null, null,
+    'Frasa promosi "BEST SELLER" seharusnya ditulis "Terlaris" atau "Produk Favorit" agar seluruh pengunjung dapat memahaminya, sesuai amanat pengutamaan bahasa Indonesia di ruang publik.');
+}
+
+function renderBabak3(){
+  caseArea.innerHTML = `
+    <div class="case-file">
+      <span class="stamp">SADAPAN</span>
+      <h4>Jejak Percakapan</h4>
+      <div class="desc">Potongan obrolan warga sekitar hutan, diduga membahas keberadaan sang pemburu.</div>
+      <div class="chat">
+        <div class="bubble left">Katanya dia lagi cari <em>rusa</em> buat persediaan makan.</div>
+        <div class="bubble right">Iya, tadi videonya di-<span class="blank" id="blank3">______</span> juga di media sosial desa.</div>
+      </div>
+      <div class="desc">Lengkapi obrolan dengan padanan kata bahasa Indonesia yang tepat untuk istilah "upload".</div>
+      <div class="options" id="opts3">
+        <button class="opt" data-correct="false">posting</button>
+        <button class="opt" data-correct="true">unggah</button>
+        <button class="opt" data-correct="false">share</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+      <div class="case-actions"><button class="btn btn-primary" id="nextBtn3" style="display:none" onclick="nextBabak()">Lanjut ke Babak IV →</button></div>
+    </div>`;
+  bindOptions('opts3', 'fb3', 'nextBtn3', 'blank3', 'unggah',
+    'Kata "unggah" merupakan padanan baku untuk "upload" dan telah tercatat dalam Kamus Besar Bahasa Indonesia.');
+}
+
+function renderBabak4(){
+  caseArea.innerHTML = `
+    <div class="case-file">
+      <span class="stamp">ARSIP</span>
+      <h4>Pasal Penutup</h4>
+      <div class="desc">Satu kata dalam kutipan regulasi berikut ditulis keliru. Temukan padanannya untuk membuka rekaman terakhir peneliti.</div>
+      <div class="narrative">
+        "Bahasa Indonesia wajib digunakan sebagai bahasa yang <span class="blank" id="blank4">______</span> pada nama, papan nama, dan media informasi di ruang publik."
+      </div>
+      <div class="options" id="opts4">
+        <button class="opt" data-correct="false">primary</button>
+        <button class="opt" data-correct="true">utama</button>
+        <button class="opt" data-correct="false">main</button>
+      </div>
+      <div class="feedback" id="fb4"></div>
+      <div class="case-actions"><button class="btn btn-primary" id="nextBtn4" style="display:none" onclick="nextBabak()">Buka Rekaman Akhir →</button></div>
+    </div>`;
+  bindOptions('opts4', 'fb4', 'nextBtn4', 'blank4', 'utama',
+    'Kata "utama" merujuk langsung pada semangat Undang-Undang Nomor 24 Tahun 2009 tentang pengutamaan bahasa Indonesia di ruang publik.');
+}
+
+function renderFinal(){
+  progressEl.innerHTML = babakLabels.map(l => `<div class="step done">${l}</div>`).join('');
+  caseArea.innerHTML = `
+    <div class="case-file final-reveal">
+      <div class="badge-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M12 2l2.6 5.7 6.2.6-4.7 4.2 1.4 6.1L12 15.7 6.5 18.6l1.4-6.1L3.2 8.3l6.2-.6L12 2z" fill="#fffdf6"/></svg>
+      </div>
+      <h3>Kasus "Sangkuriang" Terpecahkan</h3>
+      <p>Peserta memperoleh lencana digital seri Jawa Barat dan satu poin audit bahasa untuk dibawa ke tahap aksi lapangan.</p>
+      <button class="btn btn-primary" onclick="goTo('audit')">Lanjut ke Audit Bahasa →</button>
+      <div style="margin-top:10px;"><button class="btn btn-ghost" onclick="currentBabak=0; renderBabak();">Ulangi Simulasi</button></div>
+    </div>`;
+}
+
+function bindOptions(optsId, fbId, btnId, blankId, correctText, explanation){
+  const opts = document.getElementById(optsId).querySelectorAll('.opt');
+  const fb = document.getElementById(fbId);
+  const btn = document.getElementById(btnId);
+  opts.forEach(o => {
+    o.addEventListener('click', () => {
+      if (o.disabled) return;
+      opts.forEach(x => x.disabled = true);
+      const isCorrect = o.dataset.correct === 'true';
+      o.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect){
+        opts.forEach(x => { if (x.dataset.correct === 'true') x.classList.add('correct'); });
+      } else if (blankId){
+        document.getElementById(blankId).textContent = correctText;
+      }
+      fb.innerHTML = `<strong>Telaah kritis:</strong> ${explanation}`;
+      fb.classList.add('show');
+      btn.style.display = 'inline-block';
+    });
+  });
+}
+
+renderBabak();
+
+/* ---------------- Audit feed & leaderboard ---------------- */
+const feedData = [
+  { icon:'🥐', color:'#e7d4b0', title:'Toko Roti "Bakery since 14"', desc:'Penggunaan bahasa asing pada kantong belanja toko kue menunjukkan kecenderungan memilih Bahasa Inggris pada kemasan.', meta:'Audit oleh Tita · Kafe, Medan' },
+  { icon:'🚏', color:'#cfe0d8', title:'Stiker Angkutan Umum', desc:'Stiker berisi dua bahasa; ukuran tulisan Bahasa Inggris lebih besar dan mendominasi posisi atas.', meta:'Audit oleh Cristin · Terminal, Medan' },
+  { icon:'🏪', color:'#e0d0dd', title:'Papan "BEST SELLER"', desc:'Label promosi warung makan lokal masih memakai istilah asing tanpa padanan Bahasa Indonesia.', meta:'Audit oleh Rafi · Warung, Bandung' },
+  { icon:'🏬', color:'#d7e2ea', title:'Petunjuk Arah Mal', desc:'Papan penunjuk arah "Exit" tanpa keterangan "Keluar" dalam Bahasa Indonesia.', meta:'Audit oleh Wulan · Pusat Perbelanjaan, Medan' },
+];
+const feedList = document.getElementById('feedList');
+feedData.forEach(f => {
+  const item = document.createElement('div');
+  item.className = 'feed-item';
+  item.innerHTML = `
+    <div class="feed-thumb" style="background:${f.color}">${f.icon}</div>
+    <div>
+      <h5>${f.title}</h5>
+      <p>${f.desc}</p>
+      <span class="meta">${f.meta}</span>
+    </div>`;
+  feedList.appendChild(item);
+});
+
+let scanCount = 0;
+function simulateScan(){
+  scanCount++;
+  document.getElementById('scanNote').textContent = `${scanCount} temuan berhasil diunggah dari sesi ini — otomatis tercatat ke papan peringkat wilayah.`;
+  const newFinds = [
+    { icon:'📋', color:'#f0dcc4', title:'Menu Kafe Dwibahasa', desc:'Menu utama memakai Bahasa Indonesia dengan keterangan tambahan Bahasa Inggris — sudah sesuai kaidah pendampingan.', meta:'Audit baru · Beberapa saat lalu' },
+    { icon:'🪧', color:'#dbe4c9', title:'Papan "No Parking"', desc:'Papan larangan parkir belum menyertakan padanan "Dilarang Parkir".', meta:'Audit baru · Beberapa saat lalu' },
+  ];
+  const pick = newFinds[scanCount % newFinds.length];
+  const item = document.createElement('div');
+  item.className = 'feed-item';
+  item.style.background = '#fbf6e8';
+  item.innerHTML = `
+    <div class="feed-thumb" style="background:${pick.color}">${pick.icon}</div>
+    <div>
+      <h5>${pick.title}</h5>
+      <p>${pick.desc}</p>
+      <span class="meta">${pick.meta}</span>
+    </div>`;
+  feedList.prepend(item);
+  renderLeaderboard();
+}
+
+const leaderData = [
+  { name:'Sumatera Utara', count: 128, max:160 },
+  { name:'Jawa Barat', count: 104, max:160 },
+  { name:'Jawa Tengah', count: 76, max:160 },
+  { name:'Sumatera Barat', count: 61, max:160 },
+  { name:'Kalimantan Barat', count: 39, max:160 },
+];
+const leaderList = document.getElementById('leaderList');
+function renderLeaderboard(){
+  leaderList.innerHTML = '';
+  leaderData.forEach((l,i) => {
+    if (i === 0) l.count += scanCount;
+    const pct = Math.min(100, (l.count / l.max) * 100);
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    row.innerHTML = `
+      <div class="lb-rank">${i+1}</div>
+      <div class="lb-name">${l.name}</div>
+      <div class="lb-bar-track"><div class="lb-bar" style="width:${pct}%"></div></div>
+      <div class="lb-count">${l.count}</div>`;
+    leaderList.appendChild(row);
+  });
+}
+renderLeaderboard();
+</script>
+</body>
+</html>
